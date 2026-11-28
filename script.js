@@ -112,17 +112,55 @@ window.addEventListener("scroll", () => {
 const contactForm = document.getElementById("contactForm");
 const formMessage = document.getElementById("formMessage");
 
-contactForm.addEventListener("submit", (event) => {
+// Replace this with your actual Formspree endpoint.
+const formEndpoint = "https://formspree.io/f/xgakbzga";
 
+contactForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const name = document.getElementById("name").value;
+    const submitButton = contactForm.querySelector(
+        'button[type="submit"]'
+    );
 
-    formMessage.textContent =
-        `Thanks, ${name}! Your message has been received locally.`;
+    const originalButtonText = submitButton.innerHTML;
 
-    contactForm.reset();
+    // Show the sending state.
+    submitButton.disabled = true;
+    submitButton.textContent = "Sending...";
 
+    formMessage.textContent = "";
+    formMessage.classList.remove("form-error");
+
+    try {
+        const response = await fetch(formEndpoint, {
+            method: "POST",
+            body: new FormData(contactForm),
+            headers: {
+                Accept: "application/json"
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error("Message could not be sent.");
+        }
+
+        const name = document.getElementById("name").value;
+
+        formMessage.textContent =
+            `Thanks, ${name}! Your message has been sent successfully.`;
+
+        contactForm.reset();
+
+    } catch (error) {
+        formMessage.textContent =
+            "Sorry, something went wrong. Please try again.";
+
+        formMessage.classList.add("form-error");
+
+    } finally {
+        submitButton.disabled = false;
+        submitButton.innerHTML = originalButtonText;
+    }
 });
 
 
